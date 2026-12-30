@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>Campus AI</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --sidebar: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-ink: #062538;
+      --border: #273549;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Vertical Sidebar */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 6px 10px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-ink);
+      background: var(--accent);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.online .dot { background: var(--ok); }
+    .status-pill.offline .dot { background: var(--err); }
+
+    .host-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      padding: 28px 24px;
+      overflow-y: auto;
+    }
+
+    .mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .menu-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0; font-size: 1.5rem; }
+    .hint { color: var(--muted); font-size: 0.9rem; }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    select, textarea, input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    textarea { min-height: 125px; resize: vertical; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .output-box { margin-top: 22px; }
+    .output-box h2 { margin: 0 0 8px; font-size: 1rem; color: var(--muted); }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    @media (max-width: 780px) {
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        z-index: 30;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar Navigation">
+      <div>
+        <div class="brand">Campus AI</div>
+        <div class="nav-label">Sections</div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="workspace" data-mode="qa" type="button">QA Workspace</button>
+          <button class="nav-btn" data-tab="workspace" data-mode="math" type="button">Math Solver</button>
+          <button class="nav-btn" data-tab="workspace" data-mode="notes" type="button">Notes Summary</button>
+          <button class="nav-btn" data-tab="tools" type="button">Upcoming Tools</button>
+          <button class="nav-btn" data-tab="guide" type="button">Shortcuts &amp; Setup</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="api-status" class="status-pill">
+          <span class="dot"></span>
+          <span id="api-status-text">Checking API...</span>
+        </div>
+        <div class="host-text">127.0.0.1:8000</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="mobile-bar">
+        <button id="menu-btn" class="menu-btn" type="button">Menu</button>
+        <strong>Campus AI</strong>
+      </div>
+
+      <section id="tab-workspace" class="tab-panel active card">
+        <div class="card-head">
+          <h1>Study Workspace</h1>
+          <span class="hint">Ctrl + Enter to submit</span>
+        </div>
+
+        <form id="ask-form">
+          <label for="mode">Mode</label>
+          <select id="mode">
+            <option value="qa">QA</option>
+            <option value="math">Math</option>
+            <option value="notes">Notes Summary</option>
+          </select>
+
+          <label for="context">Notes / Context (optional for Math)</label>
+          <textarea id="context" placeholder="Paste study notes here..."></textarea>
+
+          <label for="question">Question or Math Expression</label>
+          <input id="question" type="text" placeholder="e.g., what is RDBMS or 25 * 4 + 10" />
+
+          <div class="actions">
+            <button class="primary-btn" type="submit">Ask Campus AI</button>
+            <button id="clear-btn" class="secondary-btn" type="button">Clear</button>
+          </div>
+        </form>
+
+        <div class="output-box">
+          <h2>Response</h2>
+          <pre id="output">Waiting...</pre>
+        </div>
+      </section>
+
+      <section id="tab-tools" class="tab-panel card">
+        <h1>Upcoming Tools</h1>
+        <p class="hint">Planned FastAPI routes for the next milestones:</p>
+        <ul>
+          <li><strong>Image Converter:</strong> JPG ↔ PNG conversion via Pillow.</li>
+          <li><strong>Slide Drafts:</strong> Convert notes into a structured presentation outline.</li>
+        </ul>
+      </section>
+
+      <section id="tab-guide" class="tab-panel card">
+        <h1>Shortcuts &amp; Setup</h1>
+        <ul>
+          <li><strong>Submit:</strong> Click <em>Ask Campus AI</em> or press <code>Ctrl + Enter</code>.</li>
+          <li><strong>Start API:</strong> <code>python -m uvicorn app:app --reload --host 127.0.0.1 --port 8000</code></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.getElementById("menu-btn");
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    const modeSelect = document.getElementById("mode");
+    const clearBtn = document.getElementById("clear-btn");
+    const statusPill = document.getElementById("api-status");
+    const statusText = document.getElementById("api-status-text");
+
+    menuBtn?.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        const mode = btn.dataset.mode;
+
+        navButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        panels.forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+
+        if (mode && modeSelect) {
+          modeSelect.value = mode;
+        }
+        sidebar.classList.remove("open");
+      });
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      document.getElementById("context").value = "";
+      document.getElementById("question").value = "";
+      document.getElementById("output").textContent = "Waiting...";
+    });
+
+    async function checkBackend() {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/");
+        if (!res.ok) throw new Error();
+        statusPill.classList.remove("offline");
+        statusPill.classList.add("online");
+        statusText.textContent = "API Online";
+      } catch {
+        statusPill.classList.remove("online");
+        statusPill.classList.add("offline");
+        statusText.textContent = "API Offline";
+      }
+    }
+
+    checkBackend();
+    setInterval(checkBackend, 5000);
+  </script>
+</body>
+</html>
